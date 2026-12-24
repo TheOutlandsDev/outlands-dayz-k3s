@@ -1,0 +1,96 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {"name": "game-dayz"}
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolume",
+      "metadata": {"name": "example-dayz-local-pv"},
+      "spec": {
+        "capacity": {"storage": "100Gi"},
+        "volumeMode": "Filesystem",
+        "accessModes": ["ReadWriteOnce"],
+        "persistentVolumeReclaimPolicy": "Retain",
+        "storageClassName": "",
+        "claimRef": {"name": "dayz-data", "namespace": "game-dayz"},
+        "local": {"path": "/replace-with-mounted-disk/dayz-data"},
+        "nodeAffinity": {"required": {"nodeSelectorTerms": [{"matchExpressions": [{"key": "kubernetes.io/hostname", "operator": "In", "values": ["replace-with-storage-node"]}]}]}}
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {"name": "dayz-data", "namespace": "game-dayz"},
+      "spec": {
+        "storageClassName": "",
+        "volumeName": "example-dayz-local-pv",
+        "accessModes": ["ReadWriteOnce"],
+        "volumeMode": "Filesystem",
+        "resources": {"requests": {"storage": "100Gi"}}
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {"name": "dayz", "namespace": "game-dayz"},
+      "spec": {
+        "replicas": 0,
+        "strategy": {"type": "Recreate"},
+        "selector": {"matchLabels": {"app": "dayz"}},
+        "template": {
+          "metadata": {"labels": {"app": "dayz"}},
+          "spec": {
+            "automountServiceAccountToken": false,
+            "terminationGracePeriodSeconds": 120,
+            "containers": [
+              {
+                "name": "dayz",
+                "image": "registry.example.invalid/dayz-server:replace-me",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {"drop": ["ALL"]},
+                  "seccompProfile": {"type": "RuntimeDefault"}
+                },
+                "resources": {
+                  "requests": {"cpu": "2", "memory": "8Gi"},
+                  "limits": {"memory": "16Gi"}
+                },
+                "ports": [
+                  {"name": "udp-2302", "containerPort": 2302, "protocol": "UDP"},
+                  {"name": "udp-2303", "containerPort": 2303, "protocol": "UDP"},
+                  {"name": "udp-2304", "containerPort": 2304, "protocol": "UDP"},
+                  {"name": "udp-2305", "containerPort": 2305, "protocol": "UDP"},
+                  {"name": "query-27016", "containerPort": 27016, "protocol": "UDP"}
+                ],
+                "volumeMounts": [{"name": "game-data", "mountPath": "/game-data"}]
+              }
+            ],
+            "volumes": [{"name": "game-data", "persistentVolumeClaim": {"claimName": "dayz-data"}}]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {"name": "dayz", "namespace": "game-dayz"},
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {"app": "dayz"},
+        "ports": [
+          {"name": "udp-2302", "port": 2302, "targetPort": "udp-2302", "protocol": "UDP"},
+          {"name": "udp-2303", "port": 2303, "targetPort": "udp-2303", "protocol": "UDP"},
+          {"name": "udp-2304", "port": 2304, "targetPort": "udp-2304", "protocol": "UDP"},
+          {"name": "udp-2305", "port": 2305, "targetPort": "udp-2305", "protocol": "UDP"},
+          {"name": "query-27016", "port": 27016, "targetPort": "query-27016", "protocol": "UDP"}
+        ]
+      }
+    }
+  ]
+}
