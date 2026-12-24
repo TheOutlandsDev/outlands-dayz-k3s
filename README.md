@@ -8,6 +8,10 @@ In our lab, the DayZ workload reached Ready in K3s, an A2S query responded, miss
 
 ## Architecture
 
+![Outlands Dev Lab logical hosting architecture](docs/architecture.svg)
+
+The visual is a public-safe logical reference, not a diagram of the live network. The text diagram below is an accessible description of the same architecture.
+
 ```mermaid
 flowchart LR
   P[Game client] --> N[Existing authorized UDP endpoint]
@@ -32,6 +36,10 @@ The controller schedules an entire Pod on one machine. K3s does **not** combine 
 - Independent means to test the client-facing UDP route, game query, and actual player joins. Never expose the Kubernetes API or kubelet to players.
 
 ## Deploy in phases
+
+![Outlands Dev Lab staged K3s migration workflow](docs/migration-workflow.svg)
+
+See the [public hosting and OPSEC guide](OPSEC.md) for what belongs in public documentation versus a private deployment.
 
 Read [the deployment and rollback playbook](DEPLOYMENT.md) before applying anything. The checked-in manifest is deliberately inert: a zero-replica Deployment, ClusterIP-only routing, placeholder image and path, and retained local storage. The original writer must be fenced before a game process starts. Run `python3 scripts/check-example.py` for offline checks; this tests the example's shape, not the target cluster or DayZ runtime.
 
