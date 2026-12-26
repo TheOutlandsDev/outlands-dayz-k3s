@@ -50,6 +50,11 @@ Example files:
 
 See the [Kubernetes local volume documentation](https://kubernetes.io/docs/concepts/storage/volumes/#local), [persistent volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/), and [Services](https://kubernetes.io/docs/concepts/services-networking/service/) for primitives used here.
 
+## Related guides
+
+- [Blueprint fleet and K3s starting points](https://github.com/TheOutlandsDev/outlands-private-workspace-blueprint/blob/main/docs/START-HERE.md#learn-the-k3s-setup)
+- [SPT and Fika on K3s](https://github.com/TheOutlandsDev/outlands-spt-k3s/blob/main/README.md) for backend and headless workload placement with separate local storage
+
 ## Limits and responsibilities
 
 A Ready Pod is not necessarily a usable game. A query or mission heartbeat alone does not establish gameplay or save persistence. Confirm game/mod version compatibility, anti-cheat and publisher requirements, storage behavior, permissions, graceful stop and correct network routing on your own platform. Do not enable privileged containers or broadly disable security policy to bypass a startup failure. Local storage is not high availability or a backup. Monitor filesystem and memory pressure, and allow headroom for the control plane and existing workloads.
